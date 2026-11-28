@@ -1,4 +1,5 @@
 import Distribution.Simple.Utils (xargs)
+import Data.ByteString.Builder (byteString)
 -- practice.hs
 --
 -- Practice problems for the CMPT 383 Haskell quiz. They are similar in style
@@ -105,19 +106,26 @@ middle (_:xs) = init xs
 -- otherwise n as a string (use show). Use guarded equations.
 -- e.g. fizzbuzz 9 = "Fizz", fizzbuzz 30 = "FizzBuzz", fizzbuzz 7 = "7"
 fizzbuzz :: Int -> String
-fizzbuzz = undefined
+fizzbuzz n | (n `mod` 3 == 0) && (n `mod` 5 == 0) = "FizzBuzz"
+           | (n `mod` 3 == 0)                     = "Fizz"
+           | (n `mod` 5 == 0)                     = "Buzz"
+           | otherwise                            = (show n)
 
 -- 11. the opposite of pluralize from example.hs: if the string ends with 's',
 -- remove that 's'; otherwise return it unchanged. The singular of the empty
 -- string is the empty string.
 -- e.g. singularize "cats" = "cat", singularize "dog" = "dog"
 singularize :: String -> String
-singularize = undefined
+singularize [] = []
+singularize lst | ((last lst) == 's') = (take ((length lst) - 1) lst)
+                | otherwise           = lst
 
 -- 12. your own version of the || operator, similar to myand in example.hs. Use
 -- pattern matching, and only *two* equations.
 myor :: Bool -> Bool -> Bool
-myor = undefined
+myor a b | a         = True
+         | b         = True
+         | otherwise = False
 
 -- 13. clamp lo hi x returns x if it's in the range lo to hi (inclusive);
 -- otherwise it returns lo if x is too small, or hi if x is too big. Use
@@ -125,7 +133,10 @@ myor = undefined
 -- e.g. clamp 0 10 5 = 5, clamp 0 10 (-3) = 0, clamp 0 10 99 = 10
 
 -- clamp :: ??
-clamp lo hi x = undefined
+clamp :: Ord a => a -> a -> a -> a
+clamp lo hi x | (x < lo)  = lo
+              | (x > hi)  = hi
+              | otherwise = x
 
 ---------------------------------------------------------------------------
 -- Part 3: Lambdas, sections, and higher-order functions
@@ -140,10 +151,11 @@ isNegative :: Int -> Bool
 isNegative = \x -> x < 0
 
 double' :: Int -> Int
-double' = undefined
+-- x + x?
+double' x = (x+) x
 
 isNegative' :: Int -> Bool
-isNegative' = undefined
+isNegative' x = (<0) x
 
 -- 15. thrice f x applies f to x three times, i.e. thrice f x = f (f (f x)).
 -- Write it using function composition, like twice in example.hs, and give
@@ -151,25 +163,34 @@ isNegative' = undefined
 -- e.g. thrice (+1) 0 = 3, thrice tail "haskell" = "kell"
 
 -- thrice :: ??
-thrice f = undefined
+-- :: 
+thrice :: (a->a) -> a -> a
+thrice f x = (f . f . f) x
 
 -- 16. makeMultiplier n returns a function that multiplies its input by n
 -- e.g. (makeMultiplier 3) 5 = 15, map (makeMultiplier 10) [1,2,3] = [10,20,30]
 makeMultiplier :: Int -> (Int -> Int)
-makeMultiplier = undefined
+makeMultiplier n = \x -> x * n -- LAMBDA SYNTAX: \x IS THE LAMBDA DEFN, FOR INPUT x. 
+                               -- -> MEANS THE FOLLOWING IS THE FUNCTION.
 
 -- 17. your own version of filter, using plain recursion
 -- e.g. myfilter even [1,2,3,4] = [2,4]
 myfilter :: (a -> Bool) -> [a] -> [a]
-myfilter = undefined
+myfilter pred [] = []
+myfilter pred (x:xs) | (pred x)  = x : (myfilter pred xs)
+                       | otherwise = myfilter pred xs
 
 -- 18. your own versions of all and any, using plain recursion
 -- e.g. myall even [2,4,6] = True, myany odd [2,4,6] = False
 myall :: (a -> Bool) -> [a] -> Bool
-myall = undefined
+myall pred [] = True
+myall pred (x:xs) | (pred x)  = myall pred xs
+                  | otherwise = False
 
 myany :: (a -> Bool) -> [a] -> Bool
-myany = undefined
+myany pred [] = False
+myany pred (x:xs) | (pred x)  = True
+                  | otherwise = False
 
 -- 19. countIf p lst returns how many elements of lst satisfy p. Use filter and
 -- length (no explicit recursion).
@@ -177,7 +198,7 @@ myany = undefined
 type Predicate a = a -> Bool
 
 countIf :: Predicate a -> [a] -> Int
-countIf = undefined
+countIf pred lst = length (filter pred lst)
 
 -- 20. Implement each of these using foldr (no explicit recursion):
 --   mysum' xs     -- same as mysum
@@ -185,16 +206,16 @@ countIf = undefined
 --   mymap' f xs   -- same as map f xs
 --   myreverse' xs -- same as reverse xs
 mysum' :: Num a => [a] -> a
-mysum' = undefined
+mysum' lst = foldr (+) 0 lst
 
 mylength' :: [a] -> Int
-mylength' = undefined
+mylength' lst = foldr (\x acc -> acc + 1) 0 lst
 
 mymap' :: (a -> b) -> [a] -> [b]
-mymap' = undefined
+mymap' f lst = foldr (\x acc -> (f x) : acc) [] lst
 
 myreverse' :: [a] -> [a]
-myreverse' = undefined
+myreverse' lst = foldr (\x acc -> acc ++ [x]) [] lst
 
 -- 21. Write these as one-line *point-free* functions using composition (.):
 --
@@ -208,13 +229,16 @@ myreverse' = undefined
 --   sumDoubledEvens lst doubles each even number in lst and returns the sum
 --   e.g. sumDoubledEvens [1,2,3,4] = 12
 countEvens :: [Int] -> Int
-countEvens = undefined
+-- length . filter
+countEvens lst = (length . (filter even)) lst
 
 countLongWords :: [String] -> Int
-countLongWords = undefined
+-- length . filter
+countLongWords lst = (length . (filter (\x -> (length x) > 3))) lst
 
 sumDoubledEvens :: [Int] -> Int
-sumDoubledEvens = undefined
+-- sum . map double . filter
+sumDoubledEvens lst = (sum . (map double) . (filter even)) lst
 
 ---------------------------------------------------------------------------
 -- Part 4: Sorting
@@ -225,23 +249,46 @@ sumDoubledEvens = undefined
 -- e.g. isSorted [1,2,2,5] = True, isSorted "cab" = False
 
 -- isSorted :: ??
-isSorted xs = undefined
+isSorted :: Ord a => [a] -> Bool
+isSorted [] = True
+isSorted (x:y:xs) | (x < y) || (x == y) = (isSorted (y:xs))
+                  | otherwise           = False
 
 -- 23. merge two sorted lists into one sorted list
 -- e.g. merge [1,4,7] [2,3,9] = [1,2,3,4,7,9]
 merge :: Ord a => [a] -> [a] -> [a]
-merge = undefined
-
+merge [] _ = []
+merge _ [] = []
+-- cursor, so if a0 > b0, push a0, then if a1 > b0, push a1, else push b0, cont
+merge (a:as) (b:bs) | (a > b)   = a : (merge as (b:bs))
+                    | otherwise = b : (merge (a:as) bs)
 -- 24. Implement mergesort using merge. Split the list in half using take,
 -- drop, and length.
 -- e.g. mergesort [5,2,8,1,9] = [1,2,5,8,9]
-mergesort :: Ord a => [a] -> [a]
-mergesort = undefined
+mylen :: [a] -> Float
+mylen [] = 0
+mylen (x:xs) = 1 + (mylen xs)
 
+mergesort :: Ord a => [a] -> [a]
+mergesort xs  = merge (mergesort left) (mergesort right)
+                where half  = length xs `div` 2
+                      left  = take half xs
+                      right = drop half xs
+-- whtvr
+--
 -- 25. Modify quicksort from example.hs so that it sorts in *descending* order
 -- e.g. quicksortDesc [3,1,4,1,5] = [5,4,3,1,1]
 quicksortDesc :: Ord a => [a] -> [a]
-quicksortDesc = undefined
+quicksortDesc [] = [] 
+quicksortDesc (x:xs) = (quicksort bigs) ++ [x] ++ (quicksort smalls)
+                         where smalls = filter (<=x) xs
+                               bigs   = filter (>x) xs
+
+quicksort :: Ord a => [a] -> [a]
+quicksort [] = []
+quicksort (x:xs) = (quicksort smalls) ++ [x] ++ (quicksort bigs)
+                         where smalls = filter (<=x) xs
+                               bigs   = filter (>x) xs
 
 ---------------------------------------------------------------------------
 -- Part 5: Lazy evaluation and infinite lists
@@ -250,62 +297,63 @@ quicksortDesc = undefined
 -- 26. Define evens to be the infinite list [0,2,4,6,...] using filter. Then
 -- write firstNEvens n, which returns the first n even numbers.
 -- e.g. firstNEvens 4 = [0,2,4,6]
-evens :: [Int]
-evens = undefined
+evens :: [Int] 
+evens = filter even [0..]
 
 firstNEvens :: Int -> [Int]
-firstNEvens = undefined
+firstNEvens n = take n evens
 
 -- 27. squaresLessThan n returns all the perfect squares 1, 4, 9, ... that are
 -- less than n. Use an infinite list.
 -- e.g. squaresLessThan 50 = [1,4,9,16,25,36,49]
-squaresLessThan :: Int -> [Int]
-squaresLessThan = undefined
+squares :: [Int]
+squares = map (\x -> x*x) [0..]
 
+squaresLessThan :: Int -> [Int]
+squaresLessThan n = takeWhile (<n) squares
 -- 28. Define powersOf2 to be the infinite list [1,2,4,8,16,...]
 -- e.g. take 5 powersOf2 = [1,2,4,8,16]
+
 powersOf2 :: [Integer]
-powersOf2 = undefined
+powersOf2 = map (\x -> 2^x) [0..]
 
 -- 29. Similar to bools/bits in example.hs: ternary n returns all strings of
 -- length n made from the characters '0', '1', and '2', in order.
 -- e.g. ternary 2 = ["00","01","02","10","11","12","20","21","22"]
 --      length (ternary 5) = 243
+
 ternary :: Int -> [String]
-ternary = undefined
+ternary 0 = [[]]
+ternary n = map('0':) bs ++ map('1':) bs ++ map('2':) bs
+          where bs = ternary (n-1)
+
+bits :: Int -> [String]
+bits 0 = [[]]
+bits n = map ('0':) bs ++ map ('1':) bs
+       where bs = bits (n - 1)
 
 -- 30. divisors n returns all the positive numbers less than n that divide
 -- evenly into n. A number is *perfect* if it equals the sum of its divisors.
 -- Write isPerfect n, and then define perfects to be the infinite list of all
 -- perfect numbers.
--- e.g. divisors 12 = [1,2,3,4,6], isPerfect 28 = True, take 3 perfects =
+-- e.g. divisors 12 = [1,2,3,4,6], isPerfect 28 = False, take 3 perfects =
 -- [6,28,496]
 divisors :: Int -> [Int]
-divisors = undefined
+divisors n = take (n `div` 2) [1..]
 
 isPerfect :: Int -> Bool
-isPerfect = undefined
+isPerfect n = (n == (sum (divisors n)))
 
 perfects :: [Int]
-perfects = undefined
+perfects = filter isPerfect [1..]
 
 -- 31. Using isPrime and primes from example.hs (copied below), write goldbach
 -- n, which returns the first pair of primes (p, q) with p <= q and p + q == n.
 -- Assume n is an even number greater than 2.
 -- e.g. goldbach 28 = (5,23), goldbach 4 = (2,2)
-isPrime :: Int -> Bool
-isPrime n = n > 1 && all nonDivisor candidates
-            where nonDivisor d = n `mod` d /= 0
-                  leqSquare d  = d * d <= n
-                  candidates   = takeWhile leqSquare [2..]
+-- NAH
 
-primes :: [Int]
-primes = filter isPrime [2..]
-
-goldbach :: Int -> (Int, Int)
-goldbach = undefined
-
----------------------------------------------------------------------------
+-----------------------------------------------------------------------------
 -- Part 6: Data types and Maybe
 ---------------------------------------------------------------------------
 
@@ -317,16 +365,26 @@ goldbach = undefined
 --
 -- (Uncomment these lines once you've declared Direction.)
 
--- data Direction = ??
+data Direction = North | East | South | West
+  deriving(Eq, Show)
 
--- turnRight :: Direction -> Direction
--- turnRight = undefined
+turnRight :: Direction -> Direction
+turnRight West  = North  
+turnRight North = East
+turnRight East  = South
+turnRight South = West
 
--- turnLeft :: Direction -> Direction
--- turnLeft = undefined
+turnLeft :: Direction -> Direction
+turnLeft West  = South 
+turnLeft South = East
+turnLeft East  = North
+turnLeft North = West
 
--- opposite :: Direction -> Direction
--- opposite = undefined
+opposite :: Direction -> Direction
+opposite West  = East
+opposite North = South
+opposite South = North
+opposite East  = West
 
 -- 33. Using the Shape type from example.hs (copied below), write perimeter,
 -- and totalArea, which returns the sum of the areas of a list of shapes.
@@ -339,27 +397,37 @@ area (Circle r) = pi * r ^ 2
 area (Rect w h) = w * h
 
 perimeter :: Shape -> Float
-perimeter = undefined
+perimeter (Circle r) = 2 * pi * r
+perimeter (Rect w h) = (w + w) + (h + h)
 
 totalArea :: [Shape] -> Float
-totalArea = undefined
+totalArea []     = 0
+totalArea (x:xs) = (area x) + (totalArea xs)
 
 -- 34. safeLast returns Nothing for an empty list, and Just the last element
 -- otherwise.
 -- e.g. safeLast [1,2,3] = Just 3, safeLast "" = Nothing
 safeLast :: [a] -> Maybe a
-safeLast = undefined
+safeLast []     = Nothing
+safeLast lst = Just (last lst)
 
 -- 35. safeDiv m n returns Nothing if n is 0, and Just (m `div` n) otherwise
 -- e.g. safeDiv 7 2 = Just 3, safeDiv 7 0 = Nothing
 safeDiv :: Int -> Int -> Maybe Int
-safeDiv = undefined
+safeDiv _ 0 = Nothing
+safeDiv m n = Just (m `div` n)
 
 -- 36. sumMaybes adds up all the Just values in a list, ignoring the Nothings
 -- e.g. sumMaybes [Just 3, Nothing, Just 4] = 7, sumMaybes [] = 0
-sumMaybes :: [Maybe Int] -> Int
-sumMaybes = undefined
+addM :: Maybe Int -> Maybe Int -> Maybe Int
+addM Nothing Nothing   = Nothing
+addM Nothing (Just n)  = Nothing
+addM (Just m) Nothing  = Nothing
+addM (Just m) (Just n) = (Just (m + n))
 
+sumMaybes :: [Maybe Int] -> Int
+sumMaybes (Nothing:xs) = sumMaybes xs
+sumMaybes (Just x: xs) = x + (sumMaybes xs)
 ---------------------------------------------------------------------------
 -- Part 7: No coding: predict, explain, and work out types
 ---------------------------------------------------------------------------
@@ -374,14 +442,28 @@ sumMaybes = undefined
 --   f. ((+ 1) . (* 2)) 5
 --   g. foldr (-) 0 [1,2,3]
 
+-- a) [2 6 10 14 18]
+-- b) [1 4 9]
+-- c) [5, 6, 8]
+-- d) "skell"
+-- e) [('a', 1), ('b', 2), ('c', 3)]
+-- f) 11
+-- g) 2
+
 -- 38. Give the most general type of each of the following. Work it out
 -- yourself before checking with :type in GHCi.
 --
 --   a. (++)
 --   b. \x -> [x]
---   c. map fst
+--   c. map 
 --   d. zip
 --   e. (True, "x", 'x')
+
+-- a) :: [a] -> [a] -> [a]
+-- b) :: a -> [a]
+-- c) :: (a->b)->[a]->[b]
+-- d) :: [a] -> [b] -> [(a, b)]
+-- e) (Bool, String, Char)
 
 -- 39. Explain what's wrong with each of these, and how to fix it:
 --
@@ -395,3 +477,7 @@ sumMaybes = undefined
 --   c. myinit :: [a] -> [a]
 --      myinit []     = []
 --      myinit (x:xs) = x : myinit xs
+
+-- a) Need to pass mylength xs instead of mylength x, cause x is not a list
+-- b) Forgot else statement. Should probly use brackets to neaten it up too.
+-- c) Wrong base case. Should be myinit [x] = []
