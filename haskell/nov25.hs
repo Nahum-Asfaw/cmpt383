@@ -42,6 +42,7 @@ fromList [] = Nil
 fromList (x:xs) = Cons x (fromList xs)
 
 -- filterList?????
+
 -- foldrList op init lst
 foldrList :: (a->b->b) ->b -> List a -> b
 foldrList op init Nil = init

@@ -105,8 +105,7 @@ sumSquaresOdd = sum . map (^2) . filter odd -- input is implied, not declared
 -- Q13:
 -- folding to a bool
 allPos :: [Int] -> Bool
-allPos = foldr (\x acc -> x > 0 && acc) True
-
+allPos lst = foldr (\x acc -> x > 0 && acc) True lst
 
 -- Q14:
 data Season = Spring | Summer | Fall | Winter
