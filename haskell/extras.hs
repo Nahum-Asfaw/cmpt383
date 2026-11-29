@@ -201,6 +201,56 @@ area (Rect w h) = w * h
 perim :: Shape -> Float
 perim (Circle r) = 2 * pi * r
 perim (Rect w h) = (2 * w) + (2 * h)
+-------------------------------------------------------------------------------
+------------------------  Chapter 4 Challenges  -------------------------------
+-------------------------------------------------------------------------------
+-- Challenge 1: outside lst
+-- returns the first and last elements of lst
+outside :: [a] -> (a, a)
+outside [] = (error "outside: list must have 2 or more elements")
+outside lst = ((head lst), (last lst))
+
+-- Challenge 2: better pluralize
+-- + if the string ends with y, make it "ies"
+pluralize2 :: String -> String
+pluralize2 lst | ((last lst) == 's') = lst 
+               | ((last lst) == 'y') = (init lst) ++ "ies"
+               | otherwise           = lst ++ "s"
+
+-- Challenge 3: Heron's formula
+-- calculates the area of a triangle given the lengths of its sides.
+heron :: Float -> Float -> Float -> Float
+heron a b c | (a < 0)   = (error "heron: a must be pos")
+            | (b < 0)   = (error "heron: b must be pos")
+            | (c < 0)   = (error "heron: c must be pos")
+            | otherwise = sqrt (s*(s-a)*(s-b)*(s-c))
+            where s = (1/2)*(a + b + c)
+
+-- Challenge 4: Coin
+coin :: Int -> String
+coin n | (n == 1)   = "penny"
+       | (n == 5)   = "nickel"
+       | (n == 10)  = "dime"
+       | (n == 25)  = "quarter"
+       | (n == 100) = "loonie"
+       | (n == 200) = "toonie"
+       | otherwise  = (show n) ++ " is an unknown coin"
+
+-- Challenge 5: short length
+short_length :: Eq a => [a] -> Int
+short_length []        = 0
+short_length [x]       = 1
+short_length [x, y]    = 2
+short_length [x, y, z] = 3
+short_length _         = -1
+-- REMEMBER: FOR THESE TYPES OF Q's, YOU CAN CHECK LIST INDICIES AS DONE
+-- ABOVE!!! P USEFULL
+
+-- Challlenge 6: fourth powers with an operator section
+h :: Int -> Int
+h 1 = 1
+h n | (n < 0)   = (error "h: n must be positive")
+    | otherwise = ((^4) n) + (h (n-1))
 
 -------------------------------------------------------------------------------
 -------------------------  Chapter 6 Challenges  ------------------------------
@@ -257,3 +307,28 @@ uniquify (x:y:xs) | (x == y)  = uniquify (y:xs)
 sqr_sum :: Int -> Int
 sqr_sum 0 = 0
 sqr_sum n = (n^2) + (sqr_sum (n-1))
+
+-------------------------------------------------------------------------------
+-------------------------  Chapter 7 Challenges  ------------------------------
+-------------------------------------------------------------------------------
+-- Challenge 1: Double mapping
+-- can use composition
+doublemap :: (a->a) -> [a] -> [a]
+doublemap f [] = []
+doublemap f (x:xs) = ((f . f) x) : (doublemap f xs)
+
+-- Challenge 2: rmv_if
+rmv_if :: (a -> Bool) -> [a] -> [a]
+rmv_if pred [] = []
+rmv_if pred lst = (filter (not . pred)) lst
+
+-- Challenge 3: none
+-- recursion...
+none :: (a->Bool) -> [a] -> Bool
+none pred [] = True
+none pred (x:xs) | (pred x)  = False
+                 | otherwise = none pred xs
+
+-- Challenge 4: counting with fold
+fcount :: Int -> [Int] -> Int
+fcount n lst = foldr (\x acc -> if x==n then (1 + acc) else acc) 0 lst
