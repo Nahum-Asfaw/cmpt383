@@ -169,3 +169,91 @@ bits n = map ('0':) bs ++ map ('1':) bs
 
 range :: Int -> [Int]
 range n = [0..(n-1)]
+
+isPrime :: Int -> Bool
+isPrime n = (n > 1) && (all nonDivisor candidates)
+          where nonDivisor d = n `mod` d /= 0 -- != 0
+                leqSquare d  = d * d <= n
+                candidates   = takeWhile leqSquare [2..]
+
+-- what it does: candidates is the list of numbers i s.t i^2 is less than n,
+-- so if we called isPrime 11, candidates = [2, 3]
+-- nonDivisor checks to see if a value i from candidates evenly divides into n, and returns
+-- false if it does
+-- so (all nonDivisor candidates) checks if all values from candidate don't evenly divide into n.
+-- if so, n must be a prime number
+
+-- remove_if pred lst removes elements from the list that satisfy the predicate
+type Predicate a = a -> Bool
+remove_if :: Predicate a -> [a] -> [a]
+remove_if pred lst = filter (\x -> not (pred x)) lst
+-- or
+-- remove_if pred lst = filter (not . pred) lst
+
+data Shape = Circle Float | Rect Float Float
+    deriving (Eq, Show)
+
+-- implementing area and circumference/perimiter
+area :: Shape -> Float
+area (Circle r) = pi * (r ^ 2)
+area (Rect w h) = w * h
+
+perim :: Shape -> Float
+perim (Circle r) = 2 * pi * r
+perim (Rect w h) = (2 * w) + (2 * h)
+
+-------------------------------------------------------------------------------
+-------------------------  Chapter 6 Challenges  ------------------------------
+-------------------------------------------------------------------------------
+-- Challenge 1: Odd Factorial
+odd_fact :: Int -> Int
+odd_fact 0 = 1
+odd_fact n | (odd n)   = n * (odd_fact (n-1))
+           | otherwise = odd_fact (n-1)
+
+-- Challenge 2: Recursive Counting
+count :: Eq a => a -> [a] -> Int
+count a [] = 0
+count a (x:xs) | (a == x)  = 1 + (count a xs)
+               | otherwise = (count a xs)
+
+-- Challenge 3: Selection Sort funcs
+-- From the haskell implementation of selection sort, 
+ssort :: Ord a => [a] -> [a]
+ssort [] = []
+ssort xs = [m] ++ ssort (remove m xs)
+           where m = mymin xs
+-- implement remove m lst (remove the first occurence of m in lst) and mymin lst
+-- (get the smallest element in lst)
+
+-- remove m lst
+remove :: Eq a => a -> [a] -> [a]
+remove a [] = []
+remove a (x:xs) | (x == a)  = xs
+                | otherwise = x : (remove a xs)
+
+-- mymin lst
+-- do without a helper func
+mymin :: Ord a => [a] -> a
+mymin [x]    = x
+mymin (x:xs) = if x < m then x else m 
+             where m = mymin xs
+
+-- Challenge 4: Unique Strings
+-- is_unique lst
+is_unique :: String -> Bool
+is_unique [] = True
+is_unique [x] = True
+is_unique (x:y:xs) | (x == y)  = False
+                   | otherwise = is_unique (y:xs)
+
+uniquify :: String -> String
+uniquify []  = []
+uniquify [x] = [x]
+uniquify (x:y:xs) | (x == y)  = uniquify (y:xs)
+                  | otherwise = x : uniquify (y:xs)
+
+-- Challenge _: Recursive Squares
+sqr_sum :: Int -> Int
+sqr_sum 0 = 0
+sqr_sum n = (n^2) + (sqr_sum (n-1))
