@@ -273,6 +273,7 @@ ssort :: Ord a => [a] -> [a]
 ssort [] = []
 ssort xs = [m] ++ ssort (remove m xs)
            where m = mymin xs
+
 -- implement remove m lst (remove the first occurence of m in lst) and mymin lst
 -- (get the smallest element in lst)
 
@@ -287,7 +288,7 @@ remove a (x:xs) | (x == a)  = xs
 mymin :: Ord a => [a] -> a
 mymin [x]    = x
 mymin (x:xs) = if x < m then x else m 
-             where m = mymin xs
+               where m = mymin xs
 
 -- Challenge 4: Unique Strings
 -- is_unique lst

@@ -1,5 +1,5 @@
 -- 1) 
--- a) (Char, [Bool, Bool], String)
+-- a) (Char, [Bool], String)
 -- b) (a->a)->a->a
 -- c) String -> [Bool]
 -- d) [a] -> [a]
@@ -92,4 +92,29 @@ digitsToInt lst = foldl (\x acc -> (x * 10) + acc) 0 lst
 sumLengthsOfLongWords :: [String] -> Int
 sumLengthsOfLongWords lst = (sum . (map (length)) . (filter ((>4) . length))) lst
 
--- Rest are easier conceptual stuff so im done today
+-- 17)
+f :: Int -> Int
+f 0 = 1
+f 1 = 1
+f x = f (x-1) + f (x-2)
+
+fibs :: [Int]
+fibs = map f [0..]
+
+-- 18)
+data Expr = Val Int | Add Expr Expr | Mul Expr Expr
+  deriving(Eq, Show)
+
+eval :: Expr -> Int
+eval (Val a)   = a
+eval (Add a b) = (eval a) + (eval b)
+eval (Mul a b) = (eval a) * (eval b)
+
+-- 19)
+data Nat = Zero | Succ Nat 
+  deriving (Eq, Show)
+
+addNat :: Nat -> Nat -> Nat
+addNat Zero _ = Zero
+addNat _ Zero = Zero
+addNat a b = 

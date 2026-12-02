@@ -36,4 +36,38 @@ myTW pred []     = []
 myTW pred (x:xs) | (pred x)  = x : (myTW pred xs)
                  | otherwise = []
 
+-- 7)
+-- x / y needs x, y to be a float, and returns a float
+-- also length returns an int, so need length to be [a] -> Float
+
+-- 8)
+addOne :: Int -> Int
+addOne x = (+1) x
+
+halves :: [Float] -> [Float]
+halves lst = map (/2) lst
+
+-- 9) lc
+
+-- 10) lc
+
+-- 11)
+mypow :: Int -> Int -> Int
+mypow _ 0     = 1
+mypow base ex = base * (mypow base (ex - 1))
+
+-- 12)
+sumSquaresOdd :: [Int] -> Int
+sumSquaresOdd lst = (sum . (map (*2)) . (filter odd)) lst
+
+-- 13)
+allPos :: [Int] -> Bool
+allPos lst = foldr (\x acc -> if (x > 0) then acc else False) True lst
+
+-- 14)
+data Season = Spring | Summer | Fall | Winter
+     deriving(Eq, Show)
+
 -- ...
+
+-- 15) lc
