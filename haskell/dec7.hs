@@ -57,47 +57,34 @@ quicksortGood [] = []
 quicksortGood (pivot:rest) = (quicksortGood smalls) ++ [pivot] ++ (quicksortGood bigs)
                               where smalls = filter (<=pivot) rest
                                     bigs   = filter (>pivot) rest
-                                
-p_qs1 :: [Int] -> Bool                                
-p_qs1 = quicksort (quicksort lst) == quicksort lst
+
+quicksortBad :: Ord a => [a] -> [a]
+quicksortBad [] = []
+quicksortBad (pivot:rest) = (quicksortBad smalls) ++ [pivot] ++ (quicksortBad bigs)
+                              where smalls = filter (<pivot) rest -- BUG: should be (<= pivot)
+                                    bigs   = filter (>pivot) rest
+
+quicksort = quicksortBad
 
 -- sorting a list, or its reverse, returns the same result
-p_qs2 :: [Int] -> Bool
-p_qs2 lst = quicksort lst == quicksort (reverse lst)
+prop_qs1 :: [Int] -> Bool
+prop_qs1 lst = quicksort (quicksort lst) == quicksort lst
 
--- sorting [1,2,..n] returns the same list
-p_qs3 :: Int -> Bool
-p_qs3 n = quicksort [1..n] == [1..n]
+prop_qs2 :: [Int] -> Bool
+prop_qs2 lst = quicksort (reverse lst) == quicksort lst
+
+-- sorting [1..n] returns the same list
+prop_qs3 :: Int -> Bool
+prop_qs3 n = quicksort [1..n] == [1..n]
 
 -- sorting doesn't change the length of a list
-p_qs4 :: [Int] -> Bool
-p_qs4 lst = length lst == length (quicksort lst)
+prop_qs4 :: [Int] -> Bool
+prop_qs4 lst = length (quicksort lst) == length lst
+
 
 runTests = do
-  quickCheck p_qs1
-  quickCheck p_qs2
-  quickCheck p_qs3
-  quickCheck p_qs4
+      quickCheck prop_qs1
+      quickCheck prop_qs2
+      quickCheck prop_qs3
+      quickCheck prop_qs4
 
-quicksortBuggy :: Ord a => [a] -> [a]
-quicksortBuggy []     = []
-quicksortBuggy (x:xs) = smalls ++ [x] ++ bigs
-                      where smalls = quicksortBuggy [n | n <- xs, n < x] -- oops
-                            bigs   = quicksortBuggy [n | n <- xs, n > x]
-
-quicksort = quicksortBuggy
-
-mylast :: [a] -> a
--- mylast "cat" -> 't'
--- mylast [1, 2, 3] -> 3
--- mylast (a ++ b) == mylast b
---      a /= [], b /= []
--- mylast (reverse lst) == head lst
---                lst /= []
--- mylast (map f lst) == f (last lst)
---                lst /= []
--- mylast [] == ?
--- mylast [x] == x
--- mylast (tail lst) = last lst
---         tail lst /= []
---              lst /= []

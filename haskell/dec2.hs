@@ -2,7 +2,7 @@
 -- head $ "cat" -> 'c'
 -- ($) head "cat" -> 'c'
 -- $ :: (a->b) -> a -> b
--- head $ tail "cat" -> 'a', because $ has a lower priority, so (tail "cat") is done first
+-- head $ tail "cat" -> 'a', $ has a lower priority, so (tail "cat") is done first
 -- then we have head "at". Means you don't need to use brackets
 
 heads :: [[a]] -> [a]
@@ -10,7 +10,8 @@ heads = map head
 
 -- map :: (a->b) -> [a] -> [b]
 -- Functor: fmap 
--- Class Functor f where fmap :: (a->b) -> f a -> f b
+--Class Functor f where
+--    fmap :: (a->b) -> f a -> f b
 
 -- data Maybe a = Nothing | Just a
 -- fmapM :: (a->b) -> Maybe a -> Maybe b
@@ -54,3 +55,6 @@ heads = map head
 -- = QED
 
 -- Potential Final Q: Do the same proof for Maybe
+
+toM :: a -> (Maybe a)
+toM a = Just a
